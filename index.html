@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yummy Dough</title>
+    <meta name="description" content="High-quality pastries with a delicious taste and excellent hygiene">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body dir="ltr">
+    <main class="hero-face">
+        <img class="hero-image" src="hero.jpg.jpeg" alt="Yummy Dough background">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Yummy Dough</h1>
+            <p class="hero-tag">Order now ❤️ 🍞</p>
+            <div class="social-links">
+                <a class="social-link facebook-link" href="https://www.facebook.com/profile.php?id=61590815386856&sk=photos" target="_blank" rel="noopener noreferrer" aria-label="Facebook">f</a>
+                <a class="social-link instagram-link" href="https://www.instagram.com/yummydough.ayat?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram">in</a>
+                <a class="social-link whatsapp-link" href="https://wa.me/201021300398" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">WA</a>
+            </div>
+                <a id="menuBtn" class="ai-btn menu-btn" href="#" role="button" aria-haspopup="dialog" aria-controls="menuModal">Menu</a>
+        </div>
+    </main>
+    
+        <div id="menuModal" class="menu-modal" aria-hidden="true" role="dialog" aria-labelledby="menuTitle">
+            <div class="menu-modal-content">
+                <button class="menu-close" id="menuClose" aria-label="Close menu">×</button>
+                <h2 id="menuTitle">Menu</h2>
+                <div class="menu-gallery">
+                    <img src="menu1.jpg.jpeg" alt="Yummy Dough menu page 1" class="menu-image">
+                    <img src="menu2.jpg.jpeg" alt="Yummy Dough menu page 2" class="menu-image hidden">
+                </div>
+                <div class="menu-controls">
+                    <button id="prevMenu" aria-label="Previous">‹</button>
+                    <button id="nextMenu" aria-label="Next">›</button>
+                </div>
+            </div>
+        </div>
+
+        <audio id="bgAudio" loop>
+            <source src="Relaxing%20Jazz%20Music%20%26%20Cozy%20Coffee%20Shop%20Ambience%20for%20Work,%20Relax%20%20%23coffeeshopmusic%20%23relaxingjazzmusic%20-%20Cafe%20Chill%20Jazz.mp3" type="audio/mpeg">
+            Your browser does not support the audio element.
+        </audio>
+
+        <button id="topAudioToggle" class="audio-top-toggle" aria-pressed="false" title="Mute/Unmute">🔊</button>
+
+        <script>
+        (function(){
+            const menuBtn = document.getElementById('menuBtn');
+            const menuModal = document.getElementById('menuModal');
+            const menuClose = document.getElementById('menuClose');
+            const images = Array.from(document.querySelectorAll('.menu-image'));
+            const prevBtn = document.getElementById('prevMenu');
+            const nextBtn = document.getElementById('nextMenu');
+            let idx = 0;
+
+            function showImage(i){
+                images.forEach((img,j)=> img.classList.toggle('hidden', j !== i));
+            }
+
+            menuBtn.addEventListener('click', function(e){
+                e.preventDefault();
+                menuModal.setAttribute('aria-hidden','false');
+                menuModal.classList.add('open');
+                idx = 0; showImage(idx);
+                document.body.style.overflow = 'hidden';
+            });
+
+            menuClose.addEventListener('click', function(){
+                menuModal.setAttribute('aria-hidden','true');
+                menuModal.classList.remove('open');
+                document.body.style.overflow = '';
+            });
+
+            prevBtn.addEventListener('click', function(){ idx = (idx - 1 + images.length) % images.length; showImage(idx); });
+            nextBtn.addEventListener('click', function(){ idx = (idx + 1) % images.length; showImage(idx); });
+
+            menuModal.addEventListener('click', function(e){ if(e.target === menuModal) menuClose.click(); });
+
+            document.addEventListener('keydown', function(e){
+                if(!menuModal.classList.contains('open')) return;
+                if(e.key === 'Escape') menuClose.click();
+                if(e.key === 'ArrowRight') nextBtn.click();
+                if(e.key === 'ArrowLeft') prevBtn.click();
+            });
+        })();
+
+        // Audio autoplay logic with single top-right mute/unmute button
+        (function(){
+            const audio = document.getElementById('bgAudio');
+            const topBtn = document.getElementById('topAudioToggle');
+            audio.volume = 0.8;
+            audio.loop = true;
+
+            // Try to play unmuted; if browser blocks, fall back to muted autoplay
+            function tryPlayUnmuted(){
+                audio.muted = false;
+                audio.play().then(()=>{
+                    topBtn.textContent = '🔊';
+                    topBtn.setAttribute('aria-pressed','false');
+                }).catch(()=>{
+                    // blocked by browser: fallback to muted autoplay silently
+                    audio.muted = true;
+                    audio.play().catch(()=>{});
+                    topBtn.textContent = '🔇';
+                    topBtn.setAttribute('aria-pressed','true');
+                });
+            }
+
+            tryPlayUnmuted();
+
+            // Top-right button toggles mute/unmute only
+            topBtn.addEventListener('click', function(e){
+                e.stopPropagation();
+                audio.muted = !audio.muted;
+                topBtn.textContent = audio.muted ? '🔇' : '🔊';
+                topBtn.setAttribute('aria-pressed', audio.muted ? 'true' : 'false');
+                // ensure audio is playing
+                if(audio.paused){ audio.play().catch(()=>{}); }
+            });
+        })();
+        </script>
+</body>
+</html>
